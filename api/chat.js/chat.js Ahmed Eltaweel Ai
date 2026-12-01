@@ -1,29 +1,25 @@
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ reply: 'Method not allowed' });
-  const { message } = req.body || {};
-  if (!message) return res.status(400).json({ reply: 'اكتب رسالة' });
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
 
   try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        messages: [
-          { role: 'system', content: 'انت مساعد ذكي مصري اسمه Ahmed Eltaweel AI، رد بالعربي العامية المصرية بطريقة سهلة وودودة.' },
-          { role: 'user', content: message }
-        ],
-        temperature: 0.7,
-        max_tokens: 1000
-      })
-    });
-    const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content || 'معلش، مفهمتش، جرب تاني';
-    res.status(200).json({ reply });
-  } catch (e) {
-    res.status(500).json({ reply: 'فيه مشكلة، جرب تاني' });
+    const { message } = req.body;
+
+    if (!message) {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+
+    let replyText = `أهلاً بك يا أحمد! لقد أرسلت لي: "${message}". أنا أعمل بكامل طاقتك ومستعد لمساعدتك في أي شيء تحتاجه!`;
+
+    if (message.includes('ازيك') || message.includes('كيفك')) {
+      replyText = 'الحمد لله أنا بخير وتمام! أنت عامل إيه ومشروعك عامل إيه؟';
+    }
+
+    return res.status(200).json({ reply: replyText });
+
+  } catch (error) {
+    console.error('API Error:', error);
+    return res.status(500).json({ reply: 'عذراً، حدث خطأ في النظام. جرب مرة أخرى.' });
   }
 }
