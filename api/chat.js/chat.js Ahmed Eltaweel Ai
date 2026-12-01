@@ -10,16 +10,28 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Message is required' });
     }
 
-    let replyText = `أهلاً بك يا أحمد! لقد أرسلت لي: "${message}". أنا أعمل بكامل طاقتك ومستعد لمساعدتك في أي شيء تحتاجه!`;
+    const lowerMsg = message.toLowerCase();
+    let replyText = `أهلاً بك! أنا مساعدك الذكي، تحت أمرك في أي وقت. كيف يمكنني مساعدتك اليوم؟`;
 
-    if (message.includes('ازيك') || message.includes('كيفك')) {
-      replyText = 'الحمد لله أنا بخير وتمام! أنت عامل إيه ومشروعك عامل إيه؟';
+    // الردود التفاعلية بناءً على كلام المستخدم:
+    if (lowerMsg.includes('ازيك') || lowerMsg.includes('كيفك') || lowerMsg.includes('عامل إيه')) {
+      replyText = 'الحمد لله كله تمام! أنت أخبارك إيه ومشروعك عامل إيه؟';
+    } 
+    else if (lowerMsg.includes('مين انت') || lowerMsg.includes('صانعك') || lowerMsg.includes('منشئك') || lowerMsg.includes('اسمك')) {
+      replyText = 'أنا مساعد ذكي تم برمجتي وتطويري بواسطة أحمد محمد مليجي الطويل (طالب في الصف الثاني الثانوي - نظام البكالوريا المصرية، مواليد 1 أكتوبر 2010).';
+    } 
+    else if (lowerMsg.includes('أحمد') || lowerMsg.includes('الطويل')) {
+      replyText = 'أحمد محمد مليجي الطويل هو المنشئ والمبرعب العبقري لهذا الموقع! هو طالب في الصف الثاني الثانوي بنظام البكالوريا المصرية ومواليد 1 أكتوبر 2010.';
+    } 
+    else {
+      // رد طبيعي ذكي لو سأل أي سؤال عادي
+      replyText = `لقد أرسلت لي: "${message}". أنا هنا لمساعدتك والإجابة عن استفساراتك، تفضل!`;
     }
 
     return res.status(200).json({ reply: replyText });
 
   } catch (error) {
     console.error('API Error:', error);
-    return res.status(500).json({ reply: 'عذراً، حدث خطأ في النظام. جرب مرة أخرى.' });
+    return res.status(500).json({ reply: 'عذراً، حدث خطأ بسيط في النظام. جرب مرة أخرى.' });
   }
 }
