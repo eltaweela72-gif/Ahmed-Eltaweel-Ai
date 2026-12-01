@@ -1,42 +1,248 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ahmed Eltaweel AI</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#0f172a;color:#fff;height:100vh;display:flex;flex-direction:column}
-header{padding:16px;text-align:center;background:#1e293b;font-size:20px;font-weight:bold}
-#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.6}
-.user{background:#2563eb;align-self:flex-start}
-.ai{background:#334155;align-self:flex-end}
-#form{display:flex;gap:8px;padding:12px;background:#1e293b}
-input{flex:1;padding:12px;border-radius:12px;border:none;outline:none;font-size:16px}
-button{padding:12px 18px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-weight:bold}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ahmed Eltaweel AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100dvh;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 600px;
+      height: 100dvh;
+      background-color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (min-width: 640px) {
+      .chat-container {
+        height: 90vh;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid #334155;
+      }
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .bot-avatar {
+      width: 42px;
+      height: 42px;
+      background-color: #ffffff;
+      color: #1d4ed8;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .header-info h1 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .header-info p {
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .user-message {
+      background-color: #2563eb;
+      color: #ffffff;
+      align-self: flex-start;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bot-message {
+      background-color: #334155;
+      color: #f1f5f9;
+      align-self: flex-end;
+      border-bottom-left-radius: 4px;
+    }
+
+    .typing-indicator {
+      font-size: 13px;
+      color: #94a3b8;
+      align-self: flex-end;
+      display: none;
+    }
+
+    .chat-input-area {
+      padding: 14px 16px;
+      background-color: #0f172a;
+      display: flex;
+      gap: 10px;
+      border-top: 1px solid #334155;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 25px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #2563eb;
+    }
+
+    button {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 0 22px;
+      border-radius: 25px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+    }
+
+    button:disabled {
+      background-color: #475569;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
-<header>🤖 Ahmed Eltaweel AI</header>
-<div id="chat"><div class="msg ai">أهلاً بيك! أنا مساعدك الذكي، اسألني أي حاجة.</div></div>
-<form id="form"><input id="input" placeholder="اكتب رسالتك..." autocomplete="off"><button>إرسال</button></form>
-<script>
-const chat=document.getElementById('chat');
-const form=document.getElementById('form');
-const input=document.getElementById('input');
-function add(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
-form.addEventListener('submit',async(e)=>{
-e.preventDefault();
-const text=input.value.trim(); if(!text) return;
-add(text,'user'); input.value='';
-const loading=add('...','ai');
-try{
-const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
-const data=await res.json();
-loading.textContent=data.reply||'مفيش رد';
-}catch(err){loading.textContent='فيه مشكلة في الاتصال، جرب تاني';}
-});
-</script>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="bot-avatar">AI</div>
+      <div class="header-info">
+        <h1>Ahmed Eltaweel AI</h1>
+        <p><span class="status-dot"></span> متصل الآن</p>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="message bot-message">أهلاً بك! كيف يمكنني مساعدتك اليوم؟</div>
+    </div>
+
+    <div class="typing-indicator" id="typingIndicator">جاري الكتابة...</div>
+
+    <form class="chat-input-area" id="chatForm">
+      <input type="text" id="userInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" required>
+      <button type="submit" id="sendBtn">إرسال</button>
+    </form>
+  </div>
+
+  <script>
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const chatMessages = document.getElementById('chatMessages');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function appendMessage(text, isUser) {
+      const msgDiv = document.createElement('div');
+      msgDiv.classList.add('message');
+      msgDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+      msgDiv.textContent = text;
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      appendMessage(message, true);
+      userInput.value = '';
+      sendBtn.disabled = true;
+      typingIndicator.style.display = 'block';
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+
+        const data = await response.json();
+        typingIndicator.style.display = 'none';
+        appendMessage(data.reply || 'عذراً، لم أتمكن من الرد.', false);
+      } catch (error) {
+        typingIndicator.style.display = 'none';
+        appendMessage('حدث خطأ في الاتصال بالسيرفر، حاول مرة أخرى.', false);
+      } finally {
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    });
+  </script>
+
 </body>
 </html>
